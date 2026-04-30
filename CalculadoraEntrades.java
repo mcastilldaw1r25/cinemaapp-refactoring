@@ -1,19 +1,40 @@
-{\rtf1\ansi\ansicpg1252\cocoartf2759
-\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
-{\colortbl;\red255\green255\blue255;}
-{\*\expandedcolortbl;;}
-\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
-\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+import java.util.ArrayList;
 
-\f0\fs24 \cf0 public class CalculadoraEntrades \{\
-    public double calcularPreu(String categoria, boolean esFestiu, boolean teTarjetaFidelitat) \{\
-        double preu = 0;\
-        if (categoria.equals("adult"))   preu = 9.50;\
-        if (categoria.equals("jove"))    preu = 7.00;\
-        if (categoria.equals("jubilat")) preu = 6.50;\
-        if (categoria.equals("infant"))  preu = 5.00;\
-        if (esFestiu)              preu = preu + 1.50;\
-        if (teTarjetaFidelitat)    preu = preu * 0.90;\
-        return preu;\
-    \}\
-\}}
+public enum TipusReserva { ESTANDARD, PREESTRENA, VIP }
+
+public class GestorReserves {
+    private static final double DESCOMPTE_PREESTRENA = 0.10;
+    private static final double BONUS_GRUP_GRAN = 0.05;
+    private static final double DESCOMPTE_VIP = 0.20;
+    private static final int MIDA_GRUP_GRAN = 10;
+
+    private ArrayList<int[]> reservesRegistrades = new ArrayList<>();
+
+    public boolean reservar(TipusReserva tipus, int[] seients, double preuPerSeient) {
+        // Clàusula de guarda
+        if (seients == null || seients.length == 0) return false;
+
+        double total = calcularTotal(tipus, seients.length, preuPerSeient);
+        registrarReserva(seients);
+        mostrarResum(tipus, seients.length, total);
+        return true;
+    }
+
+    private double calcularTotal(TipusReserva tipus, int numSeients, double preuBase) {
+        double descompte = 0;
+        if (tipus == TipusReserva.PREESTRENA) descompte = DESCOMPTE_PREESTRENA;
+        if (tipus == TipusReserva.VIP) descompte = DESCOMPTE_VIP;
+        
+        if (numSeients >= MIDA_GRUP_GRAN) descompte += BONUS_GRUP_GRAN;
+        
+        return (preuBase * numSeients) * (1 - descompte);
+    }
+
+    private void registrarReserva(int[] seients) {
+        reservesRegistrades.add(seients);
+    }
+
+    private void mostrarResum(TipusReserva tipus, int numSeients, double total) {
+        System.out.println("Reserva " + tipus + ": " + numSeients + " seients. Total: " + total + "€");
+    }
+}
